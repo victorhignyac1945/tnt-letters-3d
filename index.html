@@ -3,51 +3,123 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ТНТ — 3D-схема подключения объёмных букв (неон)</title>
-<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+<title>ТНТ — 3D-схема подключения объёмных букв (6 DOF)</title>
 <style>
   body { margin: 0; background: #0b0d12; color: #e8eef2; font-family: system-ui, sans-serif; }
-  header { padding: 14px 18px 4px; }
-  h1 { font-size: 20px; margin: 0 0 6px; color: #19e6ff; text-shadow: 0 0 12px #19e6ff66; }
-  p.note { margin: 4px 18px; font-size: 13px; color: #8fa6b0; max-width: 960px; }
-  #bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 18px; }
-  button { background: #101720; color: #19e6ff; border: 1px solid #19e6ff55; border-radius: 8px;
-           padding: 6px 12px; font-size: 14px; cursor: pointer; }
-  button:hover { box-shadow: 0 0 10px #19e6ff44; }
-  .lab { color: #ff2bd6; font-size: 12px; text-shadow: 0 0 8px #ff2bd644; }
-  input[type=range] { width: 140px; accent-color: #ff2bd6; }
-  model-viewer { width: 100%; height: 68vh; background: radial-gradient(circle at 50% 40%, #141a24 0%, #07090d 75%); }
-  footer { padding: 10px 18px; font-size: 12px; color: #5d717b; }
+  header { padding: 12px 18px 2px; }
+  h1 { font-size: 19px; margin: 0 0 4px; color: #19e6ff; text-shadow: 0 0 12px #19e6ff66; }
+  p.note { margin: 4px 18px; font-size: 12.5px; color: #8fa6b0; max-width: 980px; }
+  #bar { display: grid; grid-template-columns: repeat(3, max-content); gap: 6px 18px; padding: 8px 18px; align-items: center; }
+  .grp { display: flex; gap: 6px; align-items: center; }
+  .lab { color: #ff2bd6; font-size: 11.5px; text-shadow: 0 0 8px #ff2bd644; min-width: 52px; }
+  input[type=range] { width: 130px; accent-color: #ff2bd6; }
+  .val { color: #19e6ff; font-size: 11.5px; min-width: 44px; }
+  #view { width: 100%; height: 62vh; background: #07090d; }
+  #view canvas { display: block; }
+  footer { padding: 8px 18px; font-size: 12px; color: #5d717b; }
+  button { background: #101720; color: #19e6ff; border: 1px solid #19e6ff55; border-radius: 8px; padding: 4px 10px; cursor: pointer; }
 </style>
 </head>
 <body>
-<header><h1>Объёмные буквы «ТНТ» — схема подключения (неон, 3D)</h1></header>
+<header><h1>Объёмные буквы «ТНТ» — 3D-схема подключения (6 степеней свободы)</h1></header>
 
 <div id="bar">
-  <button id="zin" title="приблизить">＋</button>
-  <button id="zout" title="отдалить">－</button>
-  <span class="lab">вращение</span><input id="rot" type="range" min="0" max="360" value="35">
-  <span class="lab">сдвиг</span><input id="pan" type="range" min="-40" max="40" value="0">
+  <span class="lab">вращение X</span><input id="rx" type="range" min="-180" max="180" value="0"><span class="val" id="rxv">0°</span>
+  <span class="lab">вращение Y</span><input id="ry" type="range" min="-180" max="180" value="0"><span class="val" id="ryv">0°</span>
+  <span class="lab">вращение Z</span><input id="rz" type="range" min="-180" max="180" value="0"><span class="val" id="rzv">0°</span>
+  <span class="lab">сдвиг X</span><input id="px" type="range" min="-400" max="400" value="0"><span class="val" id="pxv">0</span>
+  <span class="lab">сдвиг Y</span><input id="py" type="range" min="-400" max="400" value="0"><span class="val" id="pyv">0</span>
+  <span class="lab">сдвиг Z</span><input id="pz" type="range" min="-400" max="400" value="0"><span class="val" id="pzv">0</span>
+  <span class="lab">камера</span><button id="zin">＋</button><button id="zout">－</button><button id="reset">сброс</button>
 </div>
 
-<model-viewer id="mv" src="series_v12.glb" camera-controls interaction-prompt="none"
-              shadow-intensity="0.6" exposure="1.15" camera-orbit="35deg 70deg 1.6m"></model-viewer>
+<div id="view"></div>
 
-<p class="note">Буквы — синее полупрозрачное стекло (акрил). Жёлтые светящиеся точки — LED-модули
-внутри контура. Серебристые трубки — алюминиевый профиль-контур по центру формы буквы.
-Красная и чёрная — 12 В «+»/«−» от блока питания к букве (в одной плоскости, симметрично
-контур). Тёмно-красная горизонталь — шина 220 В от щитка, параллельная. Тёмные коробки —
-блоки питания под каждой буквой. Широкий прямоугольник внизу — клеммный блок.</p>
+<p class="note">Буквы — голубое полупрозрачное стекло (акрил), жёлтые светящиеся точки — LED-модули
+внутри контура, серебристые трубки — профиль-контур. Красная/чёрная — 12 В «+»/«−» от БП к букве,
+тёмно-красная горизонталь — шина 220 В от щитка (параллельно), тёмные коробки — блоки питания,
+широкий прямоугольник внизу — клеммный блок. Мышь: орбита/зум/пан; слайдеры: поворот и сдвиг модели по X/Y/Z.</p>
 
-<script>
-  const mv = document.getElementById('mv');
-  function setOrbit(theta, phi, r) { mv.cameraOrbit = theta + 'deg ' + phi + 'deg ' + r + 'm'; }
-  function cur() { const o = mv.getCameraOrbit(); return o; }
-  document.getElementById('zin').onclick = () => { const o = cur(); setOrbit(o.theta, o.phi, Math.max(0.4, o.radius * 0.8)); };
-  document.getElementById('zout').onclick = () => { const o = cur(); setOrbit(o.theta, o.phi, Math.min(6, o.radius * 1.25)); };
-  document.getElementById('rot').oninput = e => { const o = cur(); setOrbit(+e.target.value, o.phi, o.radius); };
-  document.getElementById('pan').oninput = e => { mv.cameraTarget = '0m ' + (+e.target.value / 100) + 'm 0m'; };
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
 </script>
-<footer>Модель: sculta (watertight B-rep), неоновая расцветка. Исходники и пересборка — в README репозитория.</footer>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const wrap = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+renderer.setPixelRatio(window.devicePixelRatio);
+wrap.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0d12);
+const camera = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 1, 30000);
+camera.position.set(700, 500, 1700);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0, 0);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x223344, 1.1));
+const dl = new THREE.DirectionalLight(0xffffff, 1.6);
+dl.position.set(600, 1200, 900);
+scene.add(dl);
+
+const grp = new THREE.Group();   // вращение/сдвиг от слайдеров
+scene.add(grp);
+
+let loaded = false;
+new GLTFLoader().load('series_v12.glb', (g) => {
+  const m = g.scene;
+  const box = new THREE.Box3().setFromObject(m);
+  const c = box.getCenter(new THREE.Vector3());
+  m.position.sub(c);              // центрируем модель внутри группы
+  grp.add(m);
+  loaded = true;
+  applyAll();
+}, undefined, (e) => { document.querySelector('h1').textContent = 'ошибка загрузки GLB: ' + e; });
+
+const S = {
+  rx: document.getElementById('rx'), ry: document.getElementById('ry'), rz: document.getElementById('rz'),
+  px: document.getElementById('px'), py: document.getElementById('py'), pz: document.getElementById('pz'),
+};
+function applyAll() {
+  if (!loaded) return;
+  grp.rotation.set(THREE.MathUtils.degToRad(+S.rx.value), THREE.MathUtils.degToRad(+S.ry.value), THREE.MathUtils.degToRad(+S.rz.value));
+  grp.position.set(+S.px.value, +S.py.value, +S.pz.value);
+  document.getElementById('rxv').textContent = S.rx.value + '°';
+  document.getElementById('ryv').textContent = S.ry.value + '°';
+  document.getElementById('rzv').textContent = S.rz.value + '°';
+  document.getElementById('pxv').textContent = S.px.value;
+  document.getElementById('pyv').textContent = S.py.value;
+  document.getElementById('pzv').textContent = S.pz.value;
+}
+Object.values(S).forEach(el => el.addEventListener('input', applyAll));
+
+document.getElementById('zin').onclick = () => { camera.position.multiplyScalar(0.85); };
+document.getElementById('zout').onclick = () => { camera.position.multiplyScalar(1.18); };
+document.getElementById('reset').onclick = () => {
+  Object.values(S).forEach(el => el.value = 0);
+  camera.position.set(700, 500, 1700); controls.target.set(0, 0, 0);
+  applyAll();
+};
+
+window.addEventListener('resize', () => {
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+  camera.aspect = wrap.clientWidth / wrap.clientHeight;
+  camera.updateProjectionMatrix();
+});
+
+(function loop() {
+  requestAnimationFrame(loop);
+  controls.update();
+  renderer.render(scene, camera);
+})();
+</script>
+<footer>Модель: sculta (watertight B-rep). 6 DOF: вращение и сдвиг по X/Y/Z отдельно. Исходники — в README репозитория.</footer>
 </body>
 </html>
