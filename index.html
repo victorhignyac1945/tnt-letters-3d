@@ -26,9 +26,6 @@
 <div id="bar">
   <button id="zin" title="приблизить">＋</button>
   <button id="zout" title="отдалить">－</button>
-  <button data-view="0deg 90deg 1.6m">фас</button>
-  <button data-view="0deg 8deg 1.8m">верх</button>
-  <button data-view="35deg 70deg 1.6m">изо</button>
   <span class="lab">вращение</span><input id="rot" type="range" min="0" max="360" value="35">
   <span class="lab">сдвиг</span><input id="pan" type="range" min="-40" max="40" value="0">
 </div>
@@ -36,10 +33,11 @@
 <model-viewer id="mv" src="series_v12.glb" camera-controls interaction-prompt="none"
               shadow-intensity="0.6" exposure="1.15" camera-orbit="35deg 70deg 1.6m"></model-viewer>
 
-<p class="note">Красная и чёрная — 12 В «+»/«−» от блока питания к букве (в одной плоскости,
-симметрично серому контуру). Оранжевая горизонталь — шина 220 В от щитка, параллельная.
-Синие коробки — блоки питания под каждой буквой. Махровые трубки — контур-профиль с LED
-внутри буквы. Широкий прямоугольник внизу — клеммный блок.</p>
+<p class="note">Буквы — синее полупрозрачное стекло (акрил). Жёлтые светящиеся точки — LED-модули
+внутри контура. Серебристые трубки — алюминиевый профиль-контур по центру формы буквы.
+Красная и чёрная — 12 В «+»/«−» от блока питания к букве (в одной плоскости, симметрично
+контур). Тёмно-красная горизонталь — шина 220 В от щитка, параллельная. Тёмные коробки —
+блоки питания под каждой буквой. Широкий прямоугольник внизу — клеммный блок.</p>
 
 <script>
   const mv = document.getElementById('mv');
@@ -47,8 +45,6 @@
   function cur() { const o = mv.getCameraOrbit(); return o; }
   document.getElementById('zin').onclick = () => { const o = cur(); setOrbit(o.theta, o.phi, Math.max(0.4, o.radius * 0.8)); };
   document.getElementById('zout').onclick = () => { const o = cur(); setOrbit(o.theta, o.phi, Math.min(6, o.radius * 1.25)); };
-  document.querySelectorAll('button[data-view]').forEach(b =>
-    b.onclick = () => { const p = b.dataset.view.split(' '); setOrbit(p[0], p[1], parseFloat(p[2])); });
   document.getElementById('rot').oninput = e => { const o = cur(); setOrbit(+e.target.value, o.phi, o.radius); };
   document.getElementById('pan').oninput = e => { mv.cameraTarget = '0m ' + (+e.target.value / 100) + 'm 0m'; };
 </script>
