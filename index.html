@@ -75,10 +75,14 @@ scene.add(grp);
 let loaded = false;
 new GLTFLoader().load('series_v12.glb', (g) => {
   const m = g.scene;
+  m.traverse((o) => {
+    if (o.isMesh) { o.material.side = THREE.DoubleSide; o.material.needsUpdate = true; }
+  });
   const box = new THREE.Box3().setFromObject(m);
   const c = box.getCenter(new THREE.Vector3());
   m.position.sub(c);              // центрируем модель внутри группы
   grp.add(m);
+  console.log('glb ok, bbox', box.min.toArray().map(Math.round), box.max.toArray().map(Math.round));
   loaded = true;
   applyAll();
 }, undefined, (e) => { document.querySelector('h1').textContent = 'ошибка загрузки GLB: ' + e; });
