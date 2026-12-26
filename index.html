@@ -3,29 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ТНТ — 3D-схема подключения объёмных букв</title>
+<title>ТНТ — 3D-схема подключения объёмных букв (неон)</title>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
 <style>
-  body { margin: 0; background: #14181d; color: #e8eef2; font-family: system-ui, sans-serif; }
-  header { padding: 14px 18px 6px; }
-  h1 { font-size: 20px; margin: 0 0 6px; color: #19e6ff; }
-  p { margin: 4px 18px; font-size: 13px; color: #9fb3bd; max-width: 900px; }
-  model-viewer { width: 100%; height: 74vh; background: #1d242b; }
-  footer { padding: 10px 18px; font-size: 12px; color: #6d818b; }
-  a { color: #19e6ff; }
+  body { margin: 0; background: #0b0d12; color: #e8eef2; font-family: system-ui, sans-serif; }
+  header { padding: 14px 18px 4px; }
+  h1 { font-size: 20px; margin: 0 0 6px; color: #19e6ff; text-shadow: 0 0 12px #19e6ff66; }
+  p.note { margin: 4px 18px; font-size: 13px; color: #8fa6b0; max-width: 960px; }
+  #bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 18px; }
+  button { background: #101720; color: #19e6ff; border: 1px solid #19e6ff55; border-radius: 8px;
+           padding: 6px 12px; font-size: 14px; cursor: pointer; }
+  button:hover { box-shadow: 0 0 10px #19e6ff44; }
+  .lab { color: #ff2bd6; font-size: 12px; text-shadow: 0 0 8px #ff2bd644; }
+  input[type=range] { width: 140px; accent-color: #ff2bd6; }
+  model-viewer { width: 100%; height: 68vh; background: radial-gradient(circle at 50% 40%, #141a24 0%, #07090d 75%); }
+  footer { padding: 10px 18px; font-size: 12px; color: #5d717b; }
 </style>
 </head>
 <body>
-<header>
-  <h1>Объёмные буквы «ТНТ» — схема подключения (3D)</h1>
-</header>
-<model-viewer src="series_v12.glb" camera-controls auto-rotate auto-rotate-delay="2000"
-              shadow-intensity="1" exposure="1.1" camera-orbit="35deg 70deg auto"
-              interaction-prompt="none"></model-viewer>
-<p>Красная и чёрная — 12 В «+» и «−» от блока питания к букве (в одной плоскости,
-симметрично серому контуру). Тёмно-красная горизонталь — шина 220 В от щитка,
-параллельная. Тёмные коробки — блоки питания под каждой буквой. Серые трубки —
-контур-профиль с LED внутри буквы. Широкий прямоугольник внизу — клеммный блок.</p>
-<footer>Модель: sculta (watertight B-rep). Исходники и пересборка — в README репозитория.</footer>
+<header><h1>Объёмные буквы «ТНТ» — схема подключения (неон, 3D)</h1></header>
+
+<div id="bar">
+  <button id="zin" title="приблизить">＋</button>
+  <button id="zout" title="отдалить">－</button>
+  <button data-view="0deg 90deg 1.6m">фас</button>
+  <button data-view="0deg 8deg 1.8m">верх</button>
+  <button data-view="35deg 70deg 1.6m">изо</button>
+  <span class="lab">вращение</span><input id="rot" type="range" min="0" max="360" value="35">
+  <span class="lab">сдвиг</span><input id="pan" type="range" min="-40" max="40" value="0">
+</div>
+
+<model-viewer id="mv" src="series_v12.glb" camera-controls interaction-prompt="none"
+              shadow-intensity="0.6" exposure="1.15" camera-orbit="35deg 70deg 1.6m"></model-viewer>
+
+<p class="note">Красная и чёрная — 12 В «+»/«−» от блока питания к букве (в одной плоскости,
+симметрично серому контуру). Оранжевая горизонталь — шина 220 В от щитка, параллельная.
+Синие коробки — блоки питания под каждой буквой. Махровые трубки — контур-профиль с LED
+внутри буквы. Широкий прямоугольник внизу — клеммный блок.</p>
+
+<script>
+  const mv = document.getElementById('mv');
+  function setOrbit(theta, phi, r) { mv.cameraOrbit = theta + 'deg ' + phi + 'deg ' + r + 'm'; }
+  function cur() { const o = mv.getCameraOrbit(); return o; }
+  document.getElementById('zin').onclick = () => { const o = cur(); setOrbit(o.theta, o.phi, Math.max(0.4, o.radius * 0.8)); };
+  document.getElementById('zout').onclick = () => { const o = cur(); setOrbit(o.theta, o.phi, Math.min(6, o.radius * 1.25)); };
+  document.querySelectorAll('button[data-view]').forEach(b =>
+    b.onclick = () => { const p = b.dataset.view.split(' '); setOrbit(p[0], p[1], parseFloat(p[2])); });
+  document.getElementById('rot').oninput = e => { const o = cur(); setOrbit(+e.target.value, o.phi, o.radius); };
+  document.getElementById('pan').oninput = e => { mv.cameraTarget = '0m ' + (+e.target.value / 100) + 'm 0m'; };
+</script>
+<footer>Модель: sculta (watertight B-rep), неоновая расцветка. Исходники и пересборка — в README репозитория.</footer>
 </body>
 </html>
