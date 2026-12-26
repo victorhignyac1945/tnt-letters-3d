@@ -27,9 +27,9 @@
   <span class="lab">вращение X</span><input id="rx" type="range" min="-180" max="180" value="0"><span class="val" id="rxv">0°</span>
   <span class="lab">вращение Y</span><input id="ry" type="range" min="-180" max="180" value="0"><span class="val" id="ryv">0°</span>
   <span class="lab">вращение Z</span><input id="rz" type="range" min="-180" max="180" value="0"><span class="val" id="rzv">0°</span>
-  <span class="lab">сдвиг X</span><input id="px" type="range" min="-400" max="400" value="0"><span class="val" id="pxv">0</span>
-  <span class="lab">сдвиг Y</span><input id="py" type="range" min="-400" max="400" value="0"><span class="val" id="pyv">0</span>
-  <span class="lab">сдвиг Z</span><input id="pz" type="range" min="-400" max="400" value="0"><span class="val" id="pzv">0</span>
+  <span class="lab">сдвиг X</span><input id="px" type="range" min="-1.5" max="1.5" step="0.05" value="0"><span class="val" id="pxv">0</span>
+  <span class="lab">сдвиг Y</span><input id="py" type="range" min="-1.5" max="1.5" step="0.05" value="0"><span class="val" id="pyv">0</span>
+  <span class="lab">сдвиг Z</span><input id="pz" type="range" min="-1.5" max="1.5" step="0.05" value="0"><span class="val" id="pzv">0</span>
   <span class="lab">камера</span><button id="zin">＋</button><button id="zout">－</button><button id="reset">сброс</button>
 </div>
 
@@ -59,8 +59,8 @@ wrap.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0b0d12);
-const camera = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 1, 30000);
-camera.position.set(700, 500, 1700);
+const camera = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 0.01, 100);
+camera.position.set(1.0, 0.7, 2.2);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 0, 0);
 
@@ -108,7 +108,7 @@ document.getElementById('zin').onclick = () => { camera.position.multiplyScalar(
 document.getElementById('zout').onclick = () => { camera.position.multiplyScalar(1.18); };
 document.getElementById('reset').onclick = () => {
   Object.values(S).forEach(el => el.value = 0);
-  camera.position.set(700, 500, 1700); controls.target.set(0, 0, 0);
+  camera.position.set(1.0, 0.7, 2.2); controls.target.set(0, 0, 0);
   applyAll();
 };
 
